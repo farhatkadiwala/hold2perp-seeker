@@ -9,9 +9,9 @@ Built for the Superteam × CoinGecko **Long Tail** hackathon, Seeker Mobile Apps
 - **Demo video:** [youtu.be/-Os1EKaVtq8](https://youtu.be/-Os1EKaVtq8)
 - **APK:** [hold2perp-seeker-v1.1.0.apk](https://github.com/farhatkadiwala/hold2perp-seeker/releases/download/v1.1.0/hold2perp-seeker-v1.1.0.apk) (Android 7+, arm64 phones and x86_64 emulators)
 
-| Trade screen | Press to open |
+| Trade screen | Hold to open |
 | --- | --- |
-| <img src="docs/screens/1-trade.jpg" width="400"> | <img src="docs/screens/2-press-to-open.jpg" width="400"> |
+| <img src="docs/screens/1-trade.jpg" width="400"> | <img src="docs/screens/2-hold-to-open.jpg" width="400"> |
 | **Holding long** | **Markets** |
 | <img src="docs/screens/3-holding-long.jpg" width="400"> | <img src="docs/screens/4-markets.jpg" width="400"> |
 
