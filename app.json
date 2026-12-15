@@ -2,7 +2,7 @@
   "expo": {
     "name": "hold2perp",
     "slug": "hold2perp-app",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "hold2perp",
@@ -21,7 +21,8 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "com.hold2perp.app"
+      "package": "com.hold2perp.app",
+      "versionCode": 2
     },
     "web": {
       "output": "static",

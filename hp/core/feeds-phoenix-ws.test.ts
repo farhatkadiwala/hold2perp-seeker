@@ -47,3 +47,39 @@ test('PhoenixWsFeed: a socket closed before it opens cannot revive the feed', as
   assert.deepEqual(got, [3000])
   f.close()
 })
+
+test('history fills a chart window that opens mid-session from Phoenix REST (live)', async () => {
+  const f = new PhoenixWsFeed()
+  const h = await f.history('BTC', 30_000)
+  assert.ok(h.length >= 2, 'at least two points')
+  assert.ok(h.at(-1)!.time - h[0].time >= 25_000, 'spans the window')
+  assert.ok(h.every((p) => p.price > 0))
+})
+
+test('a socket that goes silent (half-open after a network switch) is redialled, and ticks resume', async () => {
+  const made: any[] = []
+  class Fake {
+    onopen: any; onmessage: any; onclose: any; onerror: any
+    sent: string[] = []
+    constructor() {
+      made.push(this)
+      const n = made.length
+      setTimeout(() => {
+        this.onopen?.()
+        // the first socket never speaks again; the redialled one delivers a mark once subscribed
+        if (n > 1) this.onmessage?.({ data: JSON.stringify({ channel: 'markPrice', symbol: 'BTC', markPrice: 50000 }) })
+      }, 5)
+    }
+    send(x: string) { this.sent.push(x) }
+    close() {}
+  }
+  const f = new PhoenixWsFeed({ WebSocket: Fake as any, staleMs: 100, intervalMs: 0 })
+  const got: number[] = []
+  const off = f.subscribe('BTC', (t) => got.push(t.price), () => {})
+  await new Promise((r) => setTimeout(r, 2500))
+  off()
+  f.close()
+  assert.ok(made.length >= 2, `redialled (sockets made: ${made.length})`)
+  assert.ok(made[1].sent.some((x: string) => x.includes('BTC')), 'resubscribed on the new socket')
+  assert.ok(got.includes(50000), 'ticks resume')
+})

@@ -18,7 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "web": "expo start --web",
-    "test:core": "node --experimental-strip-types --test hp/core/*.test.ts hp/lib/*.test.ts hp/state/*.test.ts"
+    "test:core": "node --experimental-strip-types --test --test-force-exit hp/core/*.test.ts hp/lib/*.test.ts hp/state/*.test.ts"
   },
   "displayName": "hold2perp",
   "description": "Hold to trade perps (crypto and US stocks) on Phoenix, with CoinGecko market data. Solana Seeker app.",
@@ -32,6 +32,8 @@
   "main": "./index.js",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/geist": "^0.4.2",
+    "@expo-google-fonts/geist-mono": "^0.4.3",
     "@expo/metro-runtime": "~58.0.15",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-clipboard/clipboard": "^1.16.3",
@@ -44,7 +46,7 @@
     "expo": "~58.0.20",
     "expo-constants": "~58.0.13",
     "expo-dev-client": "~58.0.16",
-    "expo-font": "~58.0.10",
+    "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.7",
     "expo-image": "~58.0.17",
     "expo-linking": "~58.0.14",

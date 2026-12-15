@@ -10,14 +10,22 @@ type Sub = { onTick: (t: Tick) => void; onStatus: (s: FeedStatus) => void }
 type Stream = { subs: Set<Sub>; last: Tick | null; status: FeedStatus; sentAt: number; trailing: ReturnType<typeof setTimeout> | null; heardAt: number }
 type Opts = { url?: string; intervalMs?: number; staleMs?: number; WebSocket?: typeof WebSocket }
 
+import { HISTORY_TTL_MS, buildHistory, loadRaw, seenCovers, type PhoenixRawHistory, type Pt } from './phoenix-history.ts'
+
+/** Marks kept per market for history(): the last 3 minutes, at most one per 250 ms. */
+const SEEN_MS = 180_000
+
 const msg = (type: 'subscribe' | 'unsubscribe', symbol: string) => JSON.stringify({ type, subscription: { channel: 'markPrice', symbol } })
 
 export class PhoenixWsFeed implements PriceFeed {
   readonly source = 'Phoenix'
   private o: Required<Omit<Opts, 'WebSocket'>> & { WebSocket?: typeof WebSocket }
   private streams = new Map<MarketId, Stream>()
+  private seen = new Map<MarketId, Pt[]>()
+  private raw = new Map<MarketId, { at: number; p: Promise<PhoenixRawHistory | null> }>()
   private ws: WebSocket | null = null
   private open = false
+  private heard = 0 // last message on the current socket
   private backoff = 500
   private reconnect: ReturnType<typeof setTimeout> | null = null
   private watchdog: ReturnType<typeof setInterval> | null = null
@@ -85,10 +93,12 @@ export class PhoenixWsFeed implements PriceFeed {
       clearTimeout(hung)
       if (this.ws !== ws) return
       this.open = true
+      this.heard = Date.now()
       this.backoff = 500
       for (const m of this.streams.keys()) ws.send(msg('subscribe', m))
     }
     ws.onmessage = (e) => {
+      this.heard = Date.now()
       let m: { channel?: string; symbol?: string; markPrice?: number }
       try {
         m = JSON.parse(String(e.data))
@@ -106,6 +116,16 @@ export class PhoenixWsFeed implements PriceFeed {
     ws.onerror = () => ws.close()
     this.watchdog ??= setInterval(() => {
       const now = Date.now()
+      // a socket that went silent (a network switch leaves it half-open: no close, no data) is dropped and redialled,
+      // instead of sitting 'stale' forever
+      const sock = this.ws
+      if (sock && this.open && this.streams.size && now - this.heard > 2 * this.o.staleMs) {
+        sock.onopen = sock.onmessage = sock.onclose = sock.onerror = null
+        try {
+          sock.close()
+        } catch {}
+        this.dropped()
+      }
       this.streams.forEach((s) => now - s.heardAt > this.o.staleMs && this.set(s, now - s.heardAt > 4 * this.o.staleMs ? 'offline' : 'stale'))
     }, 1000)
   }
@@ -120,8 +140,35 @@ export class PhoenixWsFeed implements PriceFeed {
     this.backoff = Math.min(10_000, this.backoff * 2)
   }
 
+  /**
+   * Recent prices, oldest first (the web feed's history): marks seen here when they cover the window, else Phoenix's
+   * REST history (fills + 1-minute mark candles) merged with them. One REST read per market per 20 s, shared.
+   */
+  async history(market: MarketId, windowMs: number): Promise<Pt[]> {
+    const t = Date.now()
+    const seen = this.seen.get(market) ?? []
+    if (seenCovers(seen, t - windowMs, t)) return seen.filter((p) => p.time >= t - windowMs)
+    let hit = this.raw.get(market)
+    if (!hit || Date.now() - hit.at >= HISTORY_TTL_MS) {
+      hit = { at: Date.now(), p: loadRaw(market).then((r) => {
+          if (!r) this.raw.delete(market) // both reads failed: the next ask reads again
+          return r
+        }) }
+      this.raw.set(market, hit)
+    }
+    const raw = await hit.p
+    const now = Date.now()
+    return buildHistory(raw, this.seen.get(market) ?? [], now - windowMs, now)
+  }
+
   private mark(market: MarketId, s: Stream, price: number) {
     const now = Date.now()
+    const seen = this.seen.get(market) ?? []
+    if (!seen.length || now - seen[seen.length - 1].time >= 250) {
+      seen.push({ time: now, price })
+      while (seen.length && seen[0].time < now - SEEN_MS) seen.shift()
+      this.seen.set(market, seen)
+    }
     s.heardAt = now
     s.last = { market, price, time: now, received: now }
     this.set(s, 'live')

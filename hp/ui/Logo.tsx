@@ -10,11 +10,11 @@ const B = '://coin-images.coingecko.com/'
 export const primary = (u: string) => u.replace(B, A)
 const other = (u: string) => (u.includes(A) ? u.replace(A, B) : u.replace(B, A))
 
-export function Logo({ uri, size = 18 }: { uri?: string | null; size?: number }) {
+export function Logo({ uri, size = 18, radius }: { uri?: string | null; size?: number; radius?: number }) {
   const [src, setSrc] = useState(uri ? primary(uri) : null)
   const [retried, setRetried] = useState(false)
   const [dead, setDead] = useState(false)
-  const s: ImageStyle = { width: size, height: size, borderRadius: size / 2, backgroundColor: C.chip }
+  const s: ImageStyle = { width: size, height: size, borderRadius: radius ?? size / 2, overflow: 'hidden', backgroundColor: C.chip }
   if (!src || dead) return <View style={s} />
   return <Image source={{ uri: src }} style={s} onError={() => (retried ? setDead(true) : (setRetried(true), setSrc(other(src))))} />
 }
