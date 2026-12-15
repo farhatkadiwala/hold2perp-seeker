@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "skills": {
+    "integration-privy": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/integration-privy/SKILL.md",
+      "computedHash": "d64fa7990eb6e14605a3fae507b82035896d00ba8293ada80c013cfc4665e75b"
+    },
+    "seeker-connect": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/seeker-connect/SKILL.md",
+      "computedHash": "a328c2f9d5052b5e1c239144762d20a5fb99f0d5f33dca8bf10bfbbb34f723ff"
+    },
+    "seeker-domains": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/seeker-domains/SKILL.md",
+      "computedHash": "41d94c9875ad5c18a2165431662a3761ff46f42a7b5dcce1502c439d165bef9c"
+    },
+    "seeker-genesis-token": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/seeker-genesis-token/SKILL.md",
+      "computedHash": "e68ee680d5087d43bb253b42cd6ffba591de5dafcc118ba8278b20635c3e4b9c"
+    },
+    "solana-dev": {
+      "source": "solana-foundation/solana-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/solana-dev/SKILL.md",
+      "computedHash": "64f75443dd1c46594fef084e4354f5e15eaa8fa7946f7252d92c6dc5a72e0c79"
+    },
+    "solana-mobile": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/solana-mobile/SKILL.md",
+      "computedHash": "e4ec6c4aab2307fa0ceb305173f1bee512b9fad8c184cfbf4c7cb9b0c0cd44a1"
+    },
+    "solana-mobile-publishing": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/solana-mobile-publishing/SKILL.md",
+      "computedHash": "bc8a9a546b4a315608bae101dfd10c55ab188e254fe441cc56d5cb3bab5ccc4f"
+    },
+    "solana-mobile-wallet": {
+      "source": "solana-mobile/solana-mobile-dev-skill",
+      "sourceType": "github",
+      "skillPath": "skills/solana-mobile-wallet/SKILL.md",
+      "computedHash": "137213578d4b5bd0e5356038302cd8ee022b49d5c394d2282bae20946a316b7d"
+    }
+  }
+}
